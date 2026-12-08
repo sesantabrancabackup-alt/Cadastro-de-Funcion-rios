@@ -432,6 +432,35 @@
             return nomeArquivo;
         }
 
+        // ===== FOTOS: tenta a URL direta e depois as pastas de cada login =====
+        const FOTO_BASE = 'https://lklqwzdzcuknjsowarvz.supabase.co/storage/v1/object/public/fotos_funcionarios/';
+        const FOTO_PASTAS = ['', 'sesantabranca_gmail_com/', 'profcesarcamargo_gmail_com/', 'crecherenatocabral_santabranca_sp_gov_br/', 'emeifsylvia_santabranca_sp_gov_br/', 'emeiterezinha_santabranca_sp_gov_br/', 'transporteescolar_santabranca_sp_gov_br/'];
+        let pastasFotoDescobertas = false;
+        async function descobrirPastasFoto() {
+            pastasFotoDescobertas = true;
+            try {
+                const { data } = await supabaseSistema.storage.from('fotos_funcionarios').list('', { limit: 1000 });
+                (data || []).filter(x => !x.id).forEach(x => {
+                    const p = x.name + '/';
+                    if (!FOTO_PASTAS.includes(p)) FOTO_PASTAS.push(p);
+                });
+            } catch (e) { console.warn('Não foi possível listar pastas de fotos:', e); }
+        }
+        window.fotoFallback = async function (img) {
+            const arq = img.dataset.foto;
+            let i = Number(img.dataset.i || 0) + 1;
+            if (arq && i >= FOTO_PASTAS.length && !pastasFotoDescobertas) await descobrirPastasFoto();
+            if (arq && i < FOTO_PASTAS.length) {
+                img.dataset.i = i;
+                img.src = FOTO_BASE + FOTO_PASTAS[i] + arq;
+                return;
+            }
+            img.onerror = null;
+            if (img.dataset.esconder === 'pai') { img.parentElement.classList.add('hidden'); return; }
+            img.style.display = 'none';
+            if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
+        };
+
         function podeVerDocumentos() {
             return isAdmin || emailLogado === 'sesantabranca@gmail.com';
         }
@@ -737,19 +766,14 @@
                     let imgHtml = '<div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0"><span class="text-red-500">📸</span></div>';
                     if (apenasNome) {
                         imgHtml = `<div class="w-12 h-12 relative flex-shrink-0">
-                            <img src="${baseUrl}${apenasNome}" loading="lazy" class="w-12 h-12 object-cover rounded-full border-2 border-red-300" 
-                                onerror="
-                                    if(!this.dataset.t1){ this.dataset.t1=1; this.src='${baseUrl}sesantabranca_gmail_com/${apenasNome}'; }
-                                    else if(!this.dataset.t2){ this.dataset.t2=1; this.src='${baseUrl}profcesarcamargo_gmail_com/${apenasNome}'; }
-                                    else if(!this.dataset.t3){ this.dataset.t3=1; this.src='${baseUrl}crecherenatocabral_santabranca_sp_gov_br/${apenasNome}'; }
-                                    else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }
-                                ">
+                            <img data-foto="${escaparHtml(apenasNome)}" src="${baseUrl}${apenasNome}" loading="lazy" class="w-12 h-12 object-cover rounded-full border-2 border-red-300" 
+                                onerror="fotoFallback(this)">
                             <div class="absolute inset-0 bg-red-100 rounded-full hidden items-center justify-center"><span class="text-red-500">📸</span></div>
                         </div>`;
                     }
 
                     html += `
-                        <div onclick="abrirFichaDoLaudo('${nomeEsc}')" 
+                        <div data-nome="${escaparHtml(func['Nome Completo'] || '')}" onclick="abrirFichaDoLaudo(this.dataset.nome)" 
                              class="border rounded-lg p-4 hover:bg-red-50 hover:border-red-400 transition cursor-pointer group">
                             <div class="flex items-start gap-3">
                                 <div class="bg-red-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-red-700 flex-shrink-0">${index + 1}</div>
@@ -1018,79 +1042,81 @@
             return query;
         }
 
+        let tokenCarga = 0;
+        const normNome = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+        function ordenarPorNome(lista) {
+            return [...lista].sort((a, b) => normNome(a['Nome Completo']).localeCompare(normNome(b['Nome Completo']), 'pt-BR', { sensitivity: 'base' }));
+        }
+
         async function carregarTodosFuncionarios() {
+            const meuToken = ++tokenCarga; // só a busca mais recente pode desenhar a lista
             const container = document.getElementById('listaFuncionarios');
             const totalSpan = document.getElementById('totalResultados');
-            
-            container.innerHTML = '<div class="text-center py-8 text-gray-500">⏳ Carregando todos os funcionários...</div>';
+
+            container.innerHTML = '<div class="text-center py-8 text-gray-500">⏳ Carregando funcionários...</div>';
             totalSpan.innerHTML = 'Carregando...';
 
             try {
                 let query = supabaseSistema.from('tblCadastro').select('*');
-                query = aplicarFiltrosQuery(query);
-                query = query.order('"Nome Completo"');
-                
-                const { data, error, count } = await query;
-                
+                query = aplicarFiltrosQuery(query).order('"Nome Completo"');
+                const { data, error } = await query;
                 if (error) throw error;
+                if (meuToken !== tokenCarga) return;
 
-                funcionariosCarregados = data || [];
-                await renderizarFuncionarios();
-                totalSpan.innerHTML = `${funcionariosCarregados.length} funcionário(s) encontrado(s)`;
+                funcionariosCarregados = ordenarPorNome(data || []);
+                renderizarFuncionarios();
 
+                const contagem = {};
+                funcionariosCarregados.forEach(f => { const k = normNome(f['Nome Completo']).toLowerCase(); contagem[k] = (contagem[k] || 0) + 1; });
+                const dups = Object.values(contagem).filter(n => n > 1).length;
+                let aviso = '';
+                if (data && data.length >= 1000) aviso += ' ⚠️ Limite de 1000 registros atingido: use os filtros.';
+                if (dups) aviso += ` ⚠️ ${dups} nome(s) repetido(s) no cadastro.`;
+                totalSpan.innerHTML = `${funcionariosCarregados.length} funcionário(s) encontrado(s)${aviso}`;
             } catch (err) {
+                if (meuToken !== tokenCarga) return;
                 console.error('Erro ao carregar funcionários:', err);
-                container.innerHTML = `<p class="text-red-500 text-center py-8">❌ Erro ao carregar funcionários: ${err.message}</p>`;
+                container.innerHTML = `<p class="text-red-500 text-center py-8">❌ Erro ao carregar funcionários: ${escaparHtml(err.message)}</p>`;
                 totalSpan.innerHTML = 'Erro';
             }
         }
 
-        async function renderizarFuncionarios() {
+        function renderizarFuncionarios() {
             const container = document.getElementById('listaFuncionarios');
             if (funcionariosCarregados.length === 0) {
                 container.innerHTML = '<p class="text-center text-gray-500 py-8">Nenhum funcionário encontrado</p>';
                 return;
             }
-            
-            container.innerHTML = '';
-            const baseUrl = `https://lklqwzdzcuknjsowarvz.supabase.co/storage/v1/object/public/fotos_funcionarios/`;
+            const contagem = {};
+            funcionariosCarregados.forEach(f => { const k = normNome(f['Nome Completo']).toLowerCase(); contagem[k] = (contagem[k] || 0) + 1; });
 
-            for (let i = 0; i < funcionariosCarregados.length; i++) {
-                const f = funcionariosCarregados[i];
-                const nomeEsc = (f['Nome Completo'] || '').replace(/'/g, "\\'");
+            container.innerHTML = funcionariosCarregados.map((f, i) => {
                 const apenasNome = obterUrlFoto(f['Foto (link da foto)']);
-                const dataNascimento = formatarData(f['Data de Nascimento']);
-                
-                const btnExcluir = isAdmin 
-                    ? `<button onclick='excluirFuncionario("${nomeEsc}")' class="bg-red-500 text-white px-3 py-1 rounded">Excluir</button>` 
-                    : '';
-                
+                const dup = contagem[normNome(f['Nome Completo']).toLowerCase()] > 1
+                    ? '<span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded ml-2" title="Há outro cadastro com este mesmo nome">⚠️ nome repetido</span>' : '';
+                const btnExcluir = isAdmin ? `<button data-acao="excluir" data-idx="${i}" class="bg-red-500 text-white px-3 py-1 rounded">Excluir</button>` : '';
                 let imgHtml = '<div class="h-16 w-16 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0"><span class="text-gray-400 text-xl">📸</span></div>';
-                
                 if (apenasNome) {
                     imgHtml = `<div class="h-16 w-16 relative flex-shrink-0">
-                        <img src="${baseUrl}${apenasNome}" loading="lazy" class="h-16 w-16 object-cover rounded-full" 
-                             onerror="
-                                if(!this.dataset.t1){ this.dataset.t1=1; this.src='${baseUrl}sesantabranca_gmail_com/${apenasNome}'; }
-                                else if(!this.dataset.t2){ this.dataset.t2=1; this.src='${baseUrl}profcesarcamargo_gmail_com/${apenasNome}'; }
-                                else if(!this.dataset.t3){ this.dataset.t3=1; this.src='${baseUrl}crecherenatocabral_santabranca_sp_gov_br/${apenasNome}'; }
-                                else if(!this.dataset.t4){ this.dataset.t4=1; this.src='${baseUrl}emeifsylvia_santabranca_sp_gov_br/${apenasNome}'; }
-                                else if(!this.dataset.t5){ this.dataset.t5=1; this.src='${baseUrl}emeiterezinha_santabranca_sp_gov_br/${apenasNome}'; }
-                                else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }
-                             ">
+                        <img data-foto="${escaparHtml(apenasNome)}" src="${FOTO_BASE}${apenasNome}" loading="lazy" class="h-16 w-16 object-cover rounded-full" onerror="fotoFallback(this)">
                         <div class="absolute inset-0 bg-gray-200 rounded-full hidden items-center justify-center"><span class="text-gray-400 text-xl">📸</span></div>
                     </div>`;
                 }
-
-                const cardHtml = `<div class="border rounded-lg p-4 hover:shadow mb-4"><div class="flex justify-between items-start"><div class="flex gap-4">${imgHtml}<div><h3 class="font-bold text-lg">${escaparHtml(f['Nome Completo']) || '-'}</h3><p class="text-gray-600">${escaparHtml(f['Função']) || '-'} | ${escaparHtml(f['Unidade Escolar']) || '-'}</p><p class="text-sm text-gray-500">📧 ${escaparHtml(f['E-mail']) || '-'} | 📱 ${escaparHtml(f['Telefone para Contato']) || '-'} | 🎂 ${dataNascimento}</p></div></div><div class="flex gap-2 flex-wrap"><button onclick='verDetalhes("${nomeEsc}")' class="bg-blue-500 text-white px-3 py-1 rounded">Ver</button><button onclick='abrirEdicao("${nomeEsc}")' class="bg-yellow-500 text-white px-3 py-1 rounded">✏️ Editar</button>${btnExcluir}</div></div></div>`;
-                
-                container.insertAdjacentHTML('beforeend', cardHtml);
-
-                if (i % 5 === 0) {
-                    await new Promise(r => setTimeout(r, 50));
-                }
-            }
+                return `<div class="border rounded-lg p-4 hover:shadow mb-4"><div class="flex justify-between items-start"><div class="flex gap-4">${imgHtml}<div><h3 class="font-bold text-lg">${escaparHtml(f['Nome Completo']) || '-'}${dup}</h3><p class="text-gray-600">${escaparHtml(f['Função']) || '-'} | ${escaparHtml(f['Unidade Escolar']) || '-'}</p><p class="text-sm text-gray-500">📧 ${escaparHtml(f['E-mail']) || '-'} | 📱 ${escaparHtml(f['Telefone para Contato']) || '-'} | 🎂 ${formatarData(f['Data de Nascimento'])}</p></div></div><div class="flex gap-2 flex-wrap"><button data-acao="ver" data-idx="${i}" class="bg-blue-500 text-white px-3 py-1 rounded">Ver</button><button data-acao="editar" data-idx="${i}" class="bg-yellow-500 text-white px-3 py-1 rounded">✏️ Editar</button>${btnExcluir}</div></div></div>`;
+            }).join('');
         }
+
+        // Cliques dos botões (por posição na lista, não pelo nome: nomes com ' ou " não quebram mais)
+        document.getElementById('listaFuncionarios').addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-acao]');
+            if (!b) return;
+            const f = funcionariosCarregados[Number(b.dataset.idx)];
+            if (!f) return;
+            const nome = f['Nome Completo'] || '';
+            if (b.dataset.acao === 'ver') verDetalhes(nome, f);
+            else if (b.dataset.acao === 'editar') abrirEdicao(nome, f);
+            else if (b.dataset.acao === 'excluir') excluirFuncionario(nome);
+        });
 
         document.getElementById('btnBuscarFunc').onclick = () => {
             filtrosAtivos = {
@@ -1120,8 +1146,9 @@
             carregarTodosFuncionarios();
         };
 
-        window.verDetalhes = async function(nome) {
-            const { data } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).single();
+        window.verDetalhes = async function(nome, registro) {
+            let data = registro;
+            if (!data) { const r = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).limit(1); data = r.data && r.data[0]; }
             if (!data) return;
             
             nomeFuncionarioAberto = nome;
@@ -1137,15 +1164,8 @@
             let imgHtml = `<div class="w-48 h-48 bg-gray-200 rounded-full flex items-center justify-center border-4 border-gray-300"><span class="text-gray-400 text-center">📸<br>Sem foto</span></div>`;
             if (apenasNome) {
                 imgHtml = `<div class="w-48 h-48 relative">
-                    <img src="${baseUrl}${apenasNome}" class="w-48 h-48 object-cover rounded-full border-4 border-blue-500 shadow-lg" 
-                         onerror="
-                            if(!this.dataset.t1){ this.dataset.t1=1; this.src='${baseUrl}sesantabranca_gmail_com/${apenasNome}'; }
-                            else if(!this.dataset.t2){ this.dataset.t2=1; this.src='${baseUrl}profcesarcamargo_gmail_com/${apenasNome}'; }
-                            else if(!this.dataset.t3){ this.dataset.t3=1; this.src='${baseUrl}crecherenatocabral_santabranca_sp_gov_br/${apenasNome}'; }
-                            else if(!this.dataset.t4){ this.dataset.t4=1; this.src='${baseUrl}emeifsylvia_santabranca_sp_gov_br/${apenasNome}'; }
-                            else if(!this.dataset.t5){ this.dataset.t5=1; this.src='${baseUrl}emeiterezinha_santabranca_sp_gov_br/${apenasNome}'; }
-                            else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }
-                         ">
+                    <img data-foto="${escaparHtml(apenasNome)}" src="${baseUrl}${apenasNome}" class="w-48 h-48 object-cover rounded-full border-4 border-blue-500 shadow-lg" 
+                         onerror="fotoFallback(this)">
                     <div class="absolute inset-0 bg-gray-200 rounded-full hidden items-center justify-center border-4 border-gray-300"><span class="text-gray-400 text-center">📸<br>Sem foto</span></div>
                 </div>`;
             }
@@ -1209,7 +1229,7 @@
         document.getElementById('btnImprimirFicha').onclick = async () => {
             if (!nomeFuncionarioAberto) { alert('Nenhum funcionário aberto!'); return; }
             
-            const { data } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nomeFuncionarioAberto).single();
+            const rf = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nomeFuncionarioAberto).limit(1); const data = rf.data && rf.data[0];
             if (!data) { alert('Erro ao carregar dados do funcionário.'); return; }
             
             let documentos = [];
@@ -1222,7 +1242,7 @@
             let fotoUrl = null;
             
             if (apenasNome) {
-                const pastas = ['', 'sesantabranca_gmail_com/', 'profcesarcamargo_gmail_com/', 'crecherenatocabral_santabranca_sp_gov_br/', 'emeifsylvia_santabranca_sp_gov_br/', 'emeiterezinha_santabranca_sp_gov_br/'];
+                const pastas = ['', 'sesantabranca_gmail_com/', 'profcesarcamargo_gmail_com/', 'crecherenatocabral_santabranca_sp_gov_br/', 'emeifsylvia_santabranca_sp_gov_br/', 'emeiterezinha_santabranca_sp_gov_br/', 'transporteescolar_santabranca_sp_gov_br/'];
                 for (const pasta of pastas) {
                     const testUrl = `${baseUrl}${pasta}${apenasNome}`;
                     await aguardarImagem(testUrl).then(() => {
@@ -1377,7 +1397,9 @@
             }
             if (!confirm(`Tem certeza que deseja excluir "${nome}"? Esta ação não pode ser desfeita!`)) return;
             
-            const { data: dadosAntigos } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).single();
+            const { data: _dx } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).limit(2);
+            if (_dx && _dx.length > 1) { alert('Há mais de um cadastro com o nome "' + nome + '". Excluir por aqui apagaria todos. Apague a duplicata direto no Supabase (Table Editor).'); return; }
+            const dadosAntigos = _dx && _dx[0];
             const { error } = await supabaseSistema.from('tblCadastro').delete().eq('"Nome Completo"', nome);
             if (error) { alert('Erro: ' + error.message); return; }
             
@@ -1387,8 +1409,9 @@
             carregarDashboard();
         };
 
-        window.abrirEdicao = async function(nome) {
-            const { data, error } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).single();
+        window.abrirEdicao = async function(nome, registro) {
+            let data = registro, error = null;
+            if (!data) { const r = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).limit(1); data = r.data && r.data[0]; error = r.error; }
             if (error) { alert('Erro ao carregar dados: ' + error.message); return; }
             if (!data) { alert('Funcionário não encontrado!'); return; }
             
@@ -1431,14 +1454,8 @@
             
             if (apenasNome) {
                 previewImg.src = `${baseUrl}${apenasNome}`;
-                previewImg.onerror = function() {
-                    if(!this.dataset.t1){ this.dataset.t1=1; this.src=`${baseUrl}sesantabranca_gmail_com/${apenasNome}`; }
-                    else if(!this.dataset.t2){ this.dataset.t2=1; this.src=`${baseUrl}profcesarcamargo_gmail_com/${apenasNome}`; }
-                    else if(!this.dataset.t3){ this.dataset.t3=1; this.src=`${baseUrl}crecherenatocabral_santabranca_sp_gov_br/${apenasNome}`; }
-                    else if(!this.dataset.t4){ this.dataset.t4=1; this.src=`${baseUrl}emeifsylvia_santabranca_sp_gov_br/${apenasNome}`; }
-                    else if(!this.dataset.t5){ this.dataset.t5=1; this.src=`${baseUrl}emeiterezinha_santabranca_sp_gov_br/${apenasNome}`; }
-                    else { previewDiv.classList.add('hidden'); }
-                };
+                previewImg.dataset.foto = apenasNome; previewImg.dataset.i = 0; previewImg.dataset.esconder = 'pai';
+                previewImg.onerror = function() { fotoFallback(this); };
                 previewDiv.classList.remove('hidden');
             } else {
                 previewDiv.classList.add('hidden');
@@ -1470,6 +1487,7 @@
                 document.getElementById('editFoto').value = url;
                 document.getElementById('editFotoLink').value = url;
                 alert('✅ Foto enviada com sucesso!');
+                editArquivoSelecionado = null;
             } catch (error) { alert('Erro no upload: ' + error.message); }
         };
 
@@ -1494,9 +1512,15 @@
             e.preventDefault();
             
             const nomeOriginal = document.getElementById('editNomeOriginal').value;
-            const fotoUrl = document.getElementById('editFoto').value || document.getElementById('editFotoLink').value;
+            let fotoUrl = document.getElementById('editFoto').value || document.getElementById('editFotoLink').value;
+            if (editArquivoSelecionado) {
+                try { fotoUrl = await uploadFoto(editArquivoSelecionado, document.getElementById('editNomeCompleto').value || 'sem_nome'); editArquivoSelecionado = null; }
+                catch (err) { alert('❌ Erro ao enviar a foto: ' + err.message + '\nAs alterações NÃO foram salvas.'); return; }
+            }
             
-            const { data: dadosAntigos } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nomeOriginal).single();
+            const { data: _da } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nomeOriginal).limit(2);
+            const dadosAntigos = _da && _da[0];
+            if (_da && _da.length > 1 && !confirm('Existem 2 ou mais cadastros com este mesmo nome. Salvar vai alterar TODOS eles com os mesmos dados. Continuar?')) return;
             
             const dadosNovos = {
                 "Nome Completo": document.getElementById('editNomeCompleto').value,
@@ -1856,6 +1880,10 @@
             let fotoUrl = document.getElementById('foto').value;
             const fotoLink = document.getElementById('fotoLink').value;
             if (fotoLink && !fotoUrl) fotoUrl = fotoLink;
+            if (arquivoSelecionado && !document.getElementById('foto').value) {
+                try { fotoUrl = await uploadFoto(arquivoSelecionado, document.getElementById('nomeCompleto').value || 'sem_nome'); }
+                catch (err) { alert('❌ Erro ao enviar a foto: ' + err.message + '\nO cadastro NÃO foi salvo.'); return; }
+            }
             
             const nomeCompleto = document.getElementById('nomeCompleto').value;
             
