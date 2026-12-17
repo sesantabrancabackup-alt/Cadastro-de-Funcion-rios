@@ -45,39 +45,17 @@
     </div>
 
     <script>
-        const SITE_SUPABASE_URL = 'https://lklqwzdzcuknjsowarvz.supabase.co';
-        const SITE_SUPABASE_KEY = 'sb_publishable_zmY4GOyhHbBVgyAK7vpXhw_8M-Y3XHP';
+        const SITE_SUPABASE_URL = 'https://ndvgduxdebeiyujfrups.supabase.co';
+        const SITE_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kdmdkdXhkZWJlaXl1amZydXBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc4NzM4MzgsImV4cCI6MjA5MzQ0OTgzOH0.G7fWT-Ys6RLif0ce8zuHbjqbDUm6jOd8oxa9dSjPtg8';
         const supabaseSite = window.supabase.createClient(SITE_SUPABASE_URL, SITE_SUPABASE_KEY);
 
-        const PORTAL_SUPABASE_URL = 'https://zoyiphlxylsxhefmkcwz.supabase.co';
-        const PORTAL_SUPABASE_KEY = 'sb_publishable_bgyHgeKxR7-3ftWx0wYVxg_5k_n7Pzx';
-        const supabasePortal = window.supabase.createClient(PORTAL_SUPABASE_URL, PORTAL_SUPABASE_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true } });
-
-        const CLIENT_ID = '1714bcae-9c21-4a5b-96e4-b08cb693177c'; 
-        const REDIRECT_URI = 'https://cadastrodefuncionariossme.netlify.app/oauth-callback.html';
-
+        // Login pelo Portal (SSO) desativado: ele não cria sessão no projeto
+        // usado pelo sistema.html e causava o redirecionamento em looping.
         async function init() {
-            const { data: { session: localSession } } = await supabaseSite.auth.getSession();
-            if (localSession) { window.location.href = 'sistema.html'; return; }
-
-            const forceSSO = new URLSearchParams(window.location.search).get('sso') === 'true';
-            const { data: { session: portalSession } } = await supabasePortal.auth.getSession();
-
-            if (portalSession || forceSSO) {
-                document.getElementById('loginScreen').classList.add('hidden');
-                
-                // Redirecionamento manual para o OAuth Server do Supabase
-                const authUrl = new URL('https://zoyiphlxylsxhefmkcwz.supabase.co/auth/v1/oauth/authorize');
-                authUrl.searchParams.set('client_id', CLIENT_ID);
-                authUrl.searchParams.set('redirect_uri', REDIRECT_URI);
-                authUrl.searchParams.set('response_type', 'code');
-                authUrl.searchParams.set('scope', 'openid profile email');
-                window.location.href = authUrl.toString();
-
-            } else {
-                document.getElementById('loadingScreen').classList.add('hidden');
-                document.getElementById('loginScreen').classList.remove('hidden');
-            }
+            const { data: { session } } = await supabaseSite.auth.getSession();
+            if (session) { window.location.replace('sistema.html'); return; }
+            document.getElementById('loadingScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
         }
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
