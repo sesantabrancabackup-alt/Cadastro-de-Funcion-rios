@@ -119,8 +119,11 @@
             btn.textContent = 'Entrar'; btn.disabled = false;
             if (error) {
                 const msg = document.getElementById('mensagemErro');
-                msg.textContent = '❌ E-mail ou senha inválidos'; msg.classList.remove('hidden');
-                setTimeout(() => msg.classList.add('hidden'), 3000);
+                console.error(error);
+                msg.textContent = error.message === 'Invalid login credentials'
+                    ? '❌ E-mail ou senha inválidos'
+                    : '❌ Erro no login: ' + error.message; msg.classList.remove('hidden');
+                setTimeout(() => msg.classList.add('hidden'), 10000);
                 return;
             }
             window.location.href = 'sistema.html';
