@@ -5,8 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Cadastro de Funcionários - Santa Branca</title>
     
+    <!-- PWA - Android -->
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
+    
+    <!-- PWA - iOS -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Funcionários">
@@ -19,12 +22,26 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
-        html, body { height: 100%; overflow-y: auto; overflow-x: hidden; margin: 0; }
+        /* ✅ AJUSTE DE SCROLL GLOBAL */
+        html, body {
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            margin: 0;
+        }
         body { scroll-behavior: smooth; }
+
         .stat-card { transition: transform 0.2s; }
         .stat-card:hover { transform: translateY(-5px); }
         @media print { .no-print { display: none; } }
-        .pdf-container { position: fixed; left: -10000px; top: 0; width: 800px; background: white; z-index: -1; }
+        .pdf-container {
+            position: fixed;
+            left: -10000px;
+            top: 0;
+            width: 800px;
+            background: white;
+            z-index: -1;
+        }
         .ficha-pdf { font-family: 'Segoe UI', Arial, sans-serif; color: #222; padding: 20px; }
         .ficha-pdf h1 { text-align: center; color: #1e40af; font-size: 22px; margin: 0 0 4px 0; }
         .ficha-pdf h2 { text-align: center; color: #555; font-size: 14px; font-weight: normal; margin: 0 0 20px 0; }
@@ -51,7 +68,7 @@
                         <p class="text-sm text-gray-600">Bem-vindo, <span id="nomeUsuario"></span></p>
                         <p class="text-xs text-blue-600" id="statusAdmin"></p>
                     </div>
-                    <img id="logoSantaBranca" src="https://lklqwzdzcuknjsowarvz.supabase.co/storage/v1/object/public/imagens/Santa%20Branca%20Logo.png" alt="Santa Branca Logo" class="h-16 w-auto object-contain">
+                    <img id="logoSantaBranca" src="https://ndvgduxdebeiyujfrups.supabase.co/storage/v1/object/public/imagens/Santa%20Branca%20Logo.png" alt="Santa Branca Logo" class="h-16 w-auto object-contain">
                 </div>
                 <div class="flex gap-2">
                     <button id="btnExportarExcel" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">📊 Exportar Excel</button>
@@ -111,13 +128,6 @@
                 <div class="bg-white rounded-lg shadow p-4"><h3 class="text-lg font-semibold mb-4">📊 Funcionários por Unidade Escolar</h3><canvas id="graficoUnidades" height="200"></canvas></div>
                 <div class="bg-white rounded-lg shadow p-4"><h3 class="text-lg font-semibold mb-4">📊 Funcionários por Cargo/Situação</h3><canvas id="graficoCargos" height="200"></canvas></div>
             </div>
-            
-            <div class="bg-white rounded-lg shadow p-4 mb-6 w-full">
-                <h3 class="text-lg font-semibold mb-4">📊 Funcionários por Função</h3>
-                <div style="position: relative; height: 600px; width: 100%;">
-                    <canvas id="graficoFuncoes"></canvas>
-                </div>
-            </div>
 
             <div class="bg-white rounded-lg shadow p-4">
                 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-semibold">🎂 Aniversariantes do Mês</h3><span class="text-sm text-gray-500" id="mesAtual"></span></div>
@@ -145,25 +155,7 @@
                 <h2 class="text-xl font-semibold mb-4">➕ Cadastrar Novo Funcionário</h2>
                 <form id="formFuncionario" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div><label class="block text-sm font-medium mb-1">Nome Completo *</label><input type="text" id="nomeCompleto" required class="w-full border p-2 rounded"></div>
-                    <div>
-                        <label class="block text-sm font-medium mb-1">Unidade Escolar</label>
-                        <select id="unidadeEscolar" class="w-full border p-2 rounded">
-                            <option value="">Selecione</option>
-                            <option value="AEE - Atendimento Educacional Especializado">AEE - Atendimento Educacional Especializado</option>
-                            <option value="Creche Municipal “Estudante Renato Cabral Pereira”">Creche Municipal “Estudante Renato Cabral Pereira”</option>
-                            <option value="Creche Municipal “Vereador Benedito Cantinho Braga Filho”">Creche Municipal “Vereador Benedito Cantinho Braga Filho”</option>
-                            <option value="E.M.E.F &quot;Prof.ª Benedita Pereira de Albuquerque&quot;">E.M.E.F "Prof.ª Benedita Pereira de Albuquerque"</option>
-                            <option value="E.M.E.F. &quot;Barão de Santa Branca&quot;">E.M.E.F. "Barão de Santa Branca"</option>
-                            <option value="E.M.E.F. &quot;Prof.ª Francisca Rosa Gomes&quot;">E.M.E.F. "Prof.ª Francisca Rosa Gomes"</option>
-                            <option value="E.M.E.F. &quot;Prof.ª Isaura Martins Rosa de Siqueira&quot;">E.M.E.F. "Prof.ª Isaura Martins Rosa de Siqueira"</option>
-                            <option value="E.M.E.F. &quot;Prof.ª Palmyra Martins Rosa Perillo&quot;">E.M.E.F. "Prof.ª Palmyra Martins Rosa Perillo"</option>
-                            <option value="E.M.E.I. &quot;Terezinha do Menino Jesus Porto Wuó&quot;">E.M.E.I. "Terezinha do Menino Jesus Porto Wuó"</option>
-                            <option value="E.M.E.I.F. (R) &quot;Prof.ª Maria Apparecida Fonseca&quot;">E.M.E.I.F. (R) "Prof.ª Maria Apparecida Fonseca"</option>
-                            <option value="E.M.E.I.F. (R) &quot;Prof.ª Sylvia Cantinho Braga Campos&quot;">E.M.E.I.F. (R) "Prof.ª Sylvia Cantinho Braga Campos"</option>
-                            <option value="Garagem Escolar">Garagem Escolar</option>
-                            <option value="Secretaria Municipal de Educação">Secretaria Municipal de Educação</option>
-                        </select>
-                    </div>
+                    <div><label class="block text-sm font-medium mb-1">Unidade Escolar</label><input type="text" id="unidadeEscolar" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-medium mb-1">Função</label><input type="text" id="funcao" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-medium mb-1">Endereço</label><input type="text" id="endereco" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-medium mb-1">Telefone para Contato</label><input type="text" id="telefoneContato" class="w-full border p-2 rounded"></div>
@@ -243,6 +235,7 @@
                 </div>
                 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-semibold">📊 Resultados</h3><span id="totalResultados" class="text-sm text-gray-600">0 funcionário(s)</span></div>
                 <div id="listaFuncionarios" class="space-y-4"></div>
+                <!-- Removido o loadingScroll e fimLista, pois agora carrega tudo de uma vez -->
             </div>
         </div>
 
@@ -316,25 +309,7 @@
             <form id="formEdicao" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <input type="hidden" id="editNomeOriginal">
                 <div><label class="block text-sm font-medium mb-1">Nome Completo *</label><input type="text" id="editNomeCompleto" required class="w-full border p-2 rounded"></div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Unidade Escolar</label>
-                    <select id="editUnidadeEscolar" class="w-full border p-2 rounded">
-                        <option value="">Selecione</option>
-                        <option value="AEE - Atendimento Educacional Especializado">AEE - Atendimento Educacional Especializado</option>
-                        <option value="Creche Municipal “Estudante Renato Cabral Pereira”">Creche Municipal “Estudante Renato Cabral Pereira”</option>
-                        <option value="Creche Municipal “Vereador Benedito Cantinho Braga Filho”">Creche Municipal “Vereador Benedito Cantinho Braga Filho”</option>
-                        <option value="E.M.E.F &quot;Prof.ª Benedita Pereira de Albuquerque&quot;">E.M.E.F "Prof.ª Benedita Pereira de Albuquerque"</option>
-                        <option value="E.M.E.F. &quot;Barão de Santa Branca&quot;">E.M.E.F. "Barão de Santa Branca"</option>
-                        <option value="E.M.E.F. &quot;Prof.ª Francisca Rosa Gomes&quot;">E.M.E.F. "Prof.ª Francisca Rosa Gomes"</option>
-                        <option value="E.M.E.F. &quot;Prof.ª Isaura Martins Rosa de Siqueira&quot;">E.M.E.F. "Prof.ª Isaura Martins Rosa de Siqueira"</option>
-                        <option value="E.M.E.F. &quot;Prof.ª Palmyra Martins Rosa Perillo&quot;">E.M.E.F. "Prof.ª Palmyra Martins Rosa Perillo"</option>
-                        <option value="E.M.E.I. &quot;Terezinha do Menino Jesus Porto Wuó&quot;">E.M.E.I. "Terezinha do Menino Jesus Porto Wuó"</option>
-                        <option value="E.M.E.I.F. (R) &quot;Prof.ª Maria Apparecida Fonseca&quot;">E.M.E.I.F. (R) "Prof.ª Maria Apparecida Fonseca"</option>
-                        <option value="E.M.E.I.F. (R) &quot;Prof.ª Sylvia Cantinho Braga Campos&quot;">E.M.E.I.F. (R) "Prof.ª Sylvia Cantinho Braga Campos"</option>
-                        <option value="Garagem Escolar">Garagem Escolar</option>
-                        <option value="Secretaria Municipal de Educação">Secretaria Municipal de Educação</option>
-                    </select>
-                </div>
+                <div><label class="block text-sm font-medium mb-1">Unidade Escolar</label><input type="text" id="editUnidadeEscolar" class="w-full border p-2 rounded"></div>
                 <div><label class="block text-sm font-medium mb-1">Função</label><input type="text" id="editFuncao" class="w-full border p-2 rounded"></div>
                 <div><label class="block text-sm font-medium mb-1">Endereço</label><input type="text" id="editEndereco" class="w-full border p-2 rounded"></div>
                 <div><label class="block text-sm font-medium mb-1">Telefone para Contato</label><input type="text" id="editTelefoneContato" class="w-full border p-2 rounded"></div>
@@ -401,70 +376,27 @@
     <div class="pdf-container" id="fichaIndividualPDF"></div>
 
     <script>
-        const SUPABASE_URL = 'https://lklqwzdzcuknjsowarvz.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_zmY4GOyhHbBVgyAK7vpXhw_8M-Y3XHP';
+        const SUPABASE_URL = 'https://ndvgduxdebeiyujfrups.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kdmdkdXhkZWJlaXl1amZydXBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc4NzM4MzgsImV4cCI6MjA5MzQ0OTgzOH0.G7fWT-Ys6RLif0ce8zuHbjqbDUm6jOd8oxa9dSjPtg8';
         
         const supabaseSistema = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         let emailLogado = '';
         let isAdmin = false;
         let graficoUnidades = null;
         let graficoCargos = null;
-        let graficoFuncoes = null;
         let documentosTemp = [];
         let editArquivoSelecionado = null;
 
+        // ============================================
+        // VARIÁVEIS DE ESTADO DA BUSCA (SIMPLIFICADO)
+        // ============================================
         let funcionariosCarregados = [];
         let filtrosAtivos = { nome: '', unidade: '', funcao: '', email: '' };
         let nomeFuncionarioAberto = null;
 
-        function obterUrlFoto(nomeArquivo) {
-            if (!nomeArquivo) return null;
-            if (nomeArquivo.includes('drive_link') || nomeArquivo.startsWith('view?')) return null;
-
-            if (nomeArquivo.startsWith('http')) {
-                // Extrai "pasta/arquivo.jpg" da URL pública do Supabase Storage
-                const match = nomeArquivo.match(/fotos_funcionarios\/(.+)$/);
-                if (match) return match[1];
-                return null; // URL externa (ex.: Google Drive) — não é foto do bucket
-            }
-
-            // Já é apenas o nome do arquivo (dados antigos) — mantém fallback
-            return nomeArquivo;
-        }
-
-        // ===== FOTOS: tenta a URL direta e depois as pastas de cada login =====
-        const FOTO_BASE = 'https://lklqwzdzcuknjsowarvz.supabase.co/storage/v1/object/public/fotos_funcionarios/';
-        const FOTO_PASTAS = ['', 'sesantabranca_gmail_com/', 'profcesarcamargo_gmail_com/', 'crecherenatocabral_santabranca_sp_gov_br/', 'emeifsylvia_santabranca_sp_gov_br/', 'emeiterezinha_santabranca_sp_gov_br/', 'transporteescolar_santabranca_sp_gov_br/'];
-        let pastasFotoDescobertas = false;
-        async function descobrirPastasFoto() {
-            pastasFotoDescobertas = true;
-            try {
-                const { data } = await supabaseSistema.storage.from('fotos_funcionarios').list('', { limit: 1000 });
-                (data || []).filter(x => !x.id).forEach(x => {
-                    const p = x.name + '/';
-                    if (!FOTO_PASTAS.includes(p)) FOTO_PASTAS.push(p);
-                });
-            } catch (e) { console.warn('Não foi possível listar pastas de fotos:', e); }
-        }
-        window.fotoFallback = async function (img) {
-            const arq = img.dataset.foto;
-            let i = Number(img.dataset.i || 0) + 1;
-            if (arq && i >= FOTO_PASTAS.length && !pastasFotoDescobertas) await descobrirPastasFoto();
-            if (arq && i < FOTO_PASTAS.length) {
-                img.dataset.i = i;
-                img.src = FOTO_BASE + FOTO_PASTAS[i] + arq;
-                return;
-            }
-            img.onerror = null;
-            if (img.dataset.esconder === 'pai') { img.parentElement.classList.add('hidden'); return; }
-            img.style.display = 'none';
-            if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
-        };
-
-        function podeVerDocumentos() {
-            return isAdmin || emailLogado === 'sesantabranca@gmail.com';
-        }
-
+        // ============================================
+        // FUNÇÕES AUXILIARES
+        // ============================================
         function formatarData(dataISO) {
             if (!dataISO) return '-';
             const partes = dataISO.split('-');
@@ -505,7 +437,7 @@
                 const { error } = await supabaseSistema.from('auditoria_funcionarios').insert([{
                     acao: acao,
                     nome_funcionario: nomeFuncionario,
-                    usuario: emailLogado || 'Sistema (sem login)',
+                    usuario: emailLogado,
                     dados_antigos: dadosAntigos ? JSON.stringify(dadosAntigos) : null,
                     dados_novos: dadosNovos ? JSON.stringify(dadosNovos) : null,
                     data_hora: new Date().toISOString()
@@ -514,6 +446,9 @@
             } catch (err) { console.error('Erro ao registrar auditoria:', err); }
         }
 
+        // ============================================
+        // FUNÇÕES DE DOCUMENTOS
+        // ============================================
         async function uploadDocumento(arquivo, nomeFuncionario, tipoDocumento) {
             try {
                 const extensao = arquivo.name.split('.').pop();
@@ -572,6 +507,9 @@
             }
         }
 
+        // ============================================
+        // DOCUMENTOS - CADASTRO
+        // ============================================
         function atualizarListaDocumentosCadastro() {
             const listaDiv = document.getElementById('listaDocumentosCadastro');
             if (documentosTemp.length === 0) {
@@ -631,6 +569,9 @@
             }
         };
 
+        // ============================================
+        // DOCUMENTOS - EDIÇÃO
+        // ============================================
         async function atualizarListaDocumentosEdicao(nomeFuncionario) {
             const listaDiv = document.getElementById('listaDocumentosEdicao');
             if (!nomeFuncionario) {
@@ -646,14 +587,6 @@
             let html = '';
             documentos.forEach(doc => {
                 const dataUpload = new Date(doc.data_upload).toLocaleDateString('pt-BR');
-                const btnVer = podeVerDocumentos() 
-                    ? `<a href="${doc.url_arquivo}" target="_blank" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">👁️ Ver</a>`
-                    : `<span class="bg-gray-300 text-gray-500 px-3 py-1 rounded text-sm cursor-not-allowed" title="Acesso restrito">🔒 Restrito</span>`;
-                
-                const btnExcluir = podeVerDocumentos()
-                    ? `<button onclick="excluirDocumentoEdicao('${doc.id}', '${nomeFuncionario.replace(/'/g, "\\'")}')" class="bg-red-500 text-white px-3 py-1 rounded text-sm">🗑️ Excluir</button>`
-                    : '';
-
                 html += `
                     <div class="border rounded p-3 flex justify-between items-center">
                         <div class="flex-1">
@@ -667,8 +600,8 @@
                             </div>
                         </div>
                         <div class="flex gap-2">
-                            ${btnVer}
-                            ${btnExcluir}
+                            <a href="${doc.url_arquivo}" target="_blank" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">👁️ Ver</a>
+                            <button onclick="excluirDocumentoEdicao('${doc.id}', '${nomeFuncionario.replace(/'/g, "\\'")}')" class="bg-red-500 text-white px-3 py-1 rounded text-sm">🗑️ Excluir</button>
                         </div>
                     </div>
                 `;
@@ -677,7 +610,6 @@
         }
 
         window.excluirDocumentoEdicao = async function(documentoId, nomeFuncionario) {
-            if (!podeVerDocumentos()) { alert('Você não tem permissão para excluir documentos.'); return; }
             if (!confirm('Tem certeza que deseja excluir este documento?')) return;
             const sucesso = await excluirDocumento(documentoId);
             if (sucesso) {
@@ -722,6 +654,9 @@
             }
         };
 
+        // ============================================
+        // FUNÇÕES DE MODAL
+        // ============================================
         function fecharModal() {
             document.getElementById('modalDetalhes').classList.add('hidden');
             document.getElementById('modalDetalhes').classList.remove('flex');
@@ -736,6 +671,9 @@
             document.getElementById('modalLaudo').classList.remove('flex');
         }
 
+        // ============================================
+        // LISTAR FUNCIONÁRIOS COM LAUDO
+        // ============================================
         async function listarFuncionariosComLaudo() {
             const modal = document.getElementById('modalLaudo');
             const listaDiv = document.getElementById('listaLaudo');
@@ -757,27 +695,18 @@
                 let html = `<div class="mb-3 p-2 bg-red-100 rounded-lg text-center font-bold text-red-700">📊 TOTAL: ${data.length} funcionário(s) com laudo de restrição</div>`;
                 html += '<p class="text-xs text-gray-500 text-center mb-3">👆 Clique no funcionário para ver a ficha completa com documentos</p>';
                 html += '<div class="space-y-3">';
-                
-                for (const [index, func] of data.entries()) {
+                data.forEach((func, index) => {
                     const nomeEsc = (func['Nome Completo'] || '').replace(/'/g, "\\'");
-                    const apenasNome = obterUrlFoto(func['Foto (link da foto)']);
-                    const baseUrl = `https://lklqwzdzcuknjsowarvz.supabase.co/storage/v1/object/public/fotos_funcionarios/`;
-                    
-                    let imgHtml = '<div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0"><span class="text-red-500">📸</span></div>';
-                    if (apenasNome) {
-                        imgHtml = `<div class="w-12 h-12 relative flex-shrink-0">
-                            <img data-foto="${escaparHtml(apenasNome)}" src="${baseUrl}${apenasNome}" loading="lazy" class="w-12 h-12 object-cover rounded-full border-2 border-red-300" 
-                                onerror="fotoFallback(this)">
-                            <div class="absolute inset-0 bg-red-100 rounded-full hidden items-center justify-center"><span class="text-red-500">📸</span></div>
-                        </div>`;
-                    }
-
+                    const fotoUrl = func['Foto (link da foto)'];
                     html += `
-                        <div data-nome="${escaparHtml(func['Nome Completo'] || '')}" onclick="abrirFichaDoLaudo(this.dataset.nome)" 
+                        <div onclick="abrirFichaDoLaudo('${nomeEsc}')" 
                              class="border rounded-lg p-4 hover:bg-red-50 hover:border-red-400 transition cursor-pointer group">
                             <div class="flex items-start gap-3">
                                 <div class="bg-red-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-red-700 flex-shrink-0">${index + 1}</div>
-                                ${imgHtml}
+                                ${fotoUrl ? 
+                                    `<img src="${fotoUrl}" class="w-12 h-12 object-cover rounded-full border-2 border-red-300 flex-shrink-0" onerror="this.style.display='none'">` : 
+                                    `<div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0"><span class="text-red-500">📸</span></div>`
+                                }
                                 <div class="flex-1">
                                     <div class="font-bold text-gray-800 text-lg group-hover:text-red-700 flex items-center gap-2">
                                         ${escaparHtml(func['Nome Completo']) || '-'}
@@ -790,7 +719,7 @@
                             </div>
                         </div>
                     `;
-                }
+                });
                 html += '</div>';
                 listaDiv.innerHTML = html;
             } catch (error) {
@@ -806,6 +735,9 @@
 
         document.getElementById('btnVerLaudo').onclick = listarFuncionariosComLaudo;
 
+        // ============================================
+        // NAVEGAÇÃO ENTRE ABAS
+        // ============================================
         const abaDashboard = document.getElementById('abaDashboard');
         const abaCadastro = document.getElementById('abaCadastro');
         const abaBusca = document.getElementById('abaBusca');
@@ -844,6 +776,7 @@
             } else if (aba === 'busca') {
                 abaBusca.style.display = 'block';
                 btnBusca.className = btnClassActive;
+                // ✅ Carrega todos os funcionários ao entrar na aba
                 carregarTodosFuncionarios();
             } else if (aba === 'usuarios') {
                 abaUsuarios.style.display = 'block';
@@ -863,6 +796,9 @@
         btnUsuarios.onclick = () => setAba('usuarios');
         btnAuditoria.onclick = () => setAba('auditoria');
 
+        // ============================================
+        // AUTENTICAÇÃO (admins dinâmicos)
+        // ============================================
         async function verificarAuth() {
             const { data: { session } } = await supabaseSistema.auth.getSession();
             if (!session) { window.location.href = 'index.html'; return; }
@@ -903,6 +839,9 @@
             window.location.href = 'index.html'; 
         };
 
+        // ============================================
+        // DASHBOARD
+        // ============================================
         async function carregarDashboard() {
             const { data, error } = await supabaseSistema.from('tblCadastro').select('*');
             if (error) { console.error('Erro ao carregar dashboard:', error); return; }
@@ -957,45 +896,6 @@
                 data: { labels: labelsCargos, datasets: [{ data: dadosCargos, backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec489a'] }] },
                 options: { responsive: true, maintainAspectRatio: true }
             });
-
-            const funcoes = {};
-            data.forEach(f => {
-                const funcao = f['Função'] || 'Não informada';
-                funcoes[funcao] = (funcoes[funcao] || 0) + 1;
-            });
-            const labelsFuncoes = Object.keys(funcoes);
-            const dadosFuncoes = Object.values(funcoes);
-            
-            if (graficoFuncoes) graficoFuncoes.destroy();
-            const ctxFuncoes = document.getElementById('graficoFuncoes').getContext('2d');
-            graficoFuncoes = new Chart(ctxFuncoes, {
-                type: 'bar', 
-                data: { labels: labelsFuncoes, datasets: [{ label: 'Quantidade', data: dadosFuncoes, backgroundColor: '#10b981' }] },
-                options: { 
-                    indexAxis: 'y', 
-                    responsive: true, 
-                    maintainAspectRatio: false, 
-                    plugins: { 
-                        legend: { display: false } 
-                    },
-                    scales: {
-                        y: {
-                            ticks: {
-                                autoSkip: false,
-                                font: { size: 11 }
-                            }
-                        },
-                        x: {
-                            beginAtZero: true
-                        }
-                    },
-                    layout: {
-                        padding: {
-                            right: 20 
-                        }
-                    }
-                }
-            });
             
             const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
             const mesAtual = new Date().getMonth();
@@ -1022,6 +922,9 @@
             }
         }
 
+        // ============================================
+        // UPLOAD DE FOTO
+        // ============================================
         async function uploadFoto(arquivo, nomeBase) {
             const { data: { session } } = await supabaseSistema.auth.getSession();
             if (!session) throw new Error('Usuário não autenticado');
@@ -1034,6 +937,9 @@
             return urlData.publicUrl;
         }
 
+        // ============================================
+        // BUSCA - NOVA LÓGICA (CARREGA TUDO DE UMA VEZ)
+        // ============================================
         function aplicarFiltrosQuery(query) {
             if (filtrosAtivos.nome) query = query.ilike('"Nome Completo"', `%${filtrosAtivos.nome}%`);
             if (filtrosAtivos.unidade) query = query.ilike('"Unidade Escolar"', `%${filtrosAtivos.unidade}%`);
@@ -1042,43 +948,51 @@
             return query;
         }
 
-        let tokenCarga = 0;
-        const normNome = (v) => String(v || '').trim().replace(/\s+/g, ' ');
-        function ordenarPorNome(lista) {
-            return [...lista].sort((a, b) => normNome(a['Nome Completo']).localeCompare(normNome(b['Nome Completo']), 'pt-BR', { sensitivity: 'base' }));
-        }
-
+        // Função principal que carrega todos os funcionários de uma vez
         async function carregarTodosFuncionarios() {
-            const meuToken = ++tokenCarga; // só a busca mais recente pode desenhar a lista
             const container = document.getElementById('listaFuncionarios');
             const totalSpan = document.getElementById('totalResultados');
-
-            container.innerHTML = '<div class="text-center py-8 text-gray-500">⏳ Carregando funcionários...</div>';
+            
+            // Mostra um feedback de carregamento
+            container.innerHTML = '<div class="text-center py-8 text-gray-500">⏳ Carregando todos os funcionários...</div>';
             totalSpan.innerHTML = 'Carregando...';
 
             try {
                 let query = supabaseSistema.from('tblCadastro').select('*');
-                query = aplicarFiltrosQuery(query).order('"Nome Completo"');
-                const { data, error } = await query;
+                query = aplicarFiltrosQuery(query);
+                // Ordena alfabeticamente
+                query = query.order('"Nome Completo"');
+                
+                // Executa a query SEM LIMITE de linhas
+                const { data, error, count } = await query;
+                
                 if (error) throw error;
-                if (meuToken !== tokenCarga) return;
 
-                funcionariosCarregados = ordenarPorNome(data || []);
+                funcionariosCarregados = data || [];
+                
+                // Renderiza todos os funcionários
                 renderizarFuncionarios();
+                
+                // Atualiza o contador
+                totalSpan.innerHTML = `${funcionariosCarregados.length} funcionário(s) encontrado(s)`;
 
-                const contagem = {};
-                funcionariosCarregados.forEach(f => { const k = normNome(f['Nome Completo']).toLowerCase(); contagem[k] = (contagem[k] || 0) + 1; });
-                const dups = Object.values(contagem).filter(n => n > 1).length;
-                let aviso = '';
-                if (data && data.length >= 1000) aviso += ' ⚠️ Limite de 1000 registros atingido: use os filtros.';
-                if (dups) aviso += ` ⚠️ ${dups} nome(s) repetido(s) no cadastro.`;
-                totalSpan.innerHTML = `${funcionariosCarregados.length} funcionário(s) encontrado(s)${aviso}`;
             } catch (err) {
-                if (meuToken !== tokenCarga) return;
                 console.error('Erro ao carregar funcionários:', err);
-                container.innerHTML = `<p class="text-red-500 text-center py-8">❌ Erro ao carregar funcionários: ${escaparHtml(err.message)}</p>`;
+                container.innerHTML = `<p class="text-red-500 text-center py-8">❌ Erro ao carregar funcionários: ${err.message}</p>`;
                 totalSpan.innerHTML = 'Erro';
             }
+        }
+
+        function montarCardFuncionario(f) {
+            const nomeEsc = (f['Nome Completo'] || '').replace(/'/g, "\\'");
+            const fotoUrl = f['Foto (link da foto)'];
+            const dataNascimento = formatarData(f['Data de Nascimento']);
+            
+            const btnExcluir = isAdmin 
+                ? `<button onclick='excluirFuncionario("${nomeEsc}")' class="bg-red-500 text-white px-3 py-1 rounded">Excluir</button>` 
+                : '';
+            
+            return `<div class="border rounded-lg p-4 hover:shadow"><div class="flex justify-between items-start"><div class="flex gap-4">${fotoUrl ? `<img src="${fotoUrl}" class="h-16 w-16 object-cover rounded-full" onerror="this.style.display='none'">` : '<div class="h-16 w-16 bg-gray-200 rounded-full flex items-center justify-center"><span class="text-gray-400">📸</span></div>'}<div><h3 class="font-bold text-lg">${escaparHtml(f['Nome Completo']) || '-'}</h3><p class="text-gray-600">${escaparHtml(f['Função']) || '-'} | ${escaparHtml(f['Unidade Escolar']) || '-'}</p><p class="text-sm text-gray-500">📧 ${escaparHtml(f['E-mail']) || '-'} | 📱 ${escaparHtml(f['Telefone para Contato']) || '-'} | 🎂 ${dataNascimento}</p></div></div><div class="flex gap-2 flex-wrap"><button onclick='verDetalhes("${nomeEsc}")' class="bg-blue-500 text-white px-3 py-1 rounded">Ver</button><button onclick='abrirEdicao("${nomeEsc}")' class="bg-yellow-500 text-white px-3 py-1 rounded">✏️ Editar</button>${btnExcluir}</div></div></div>`;
         }
 
         function renderizarFuncionarios() {
@@ -1087,37 +1001,12 @@
                 container.innerHTML = '<p class="text-center text-gray-500 py-8">Nenhum funcionário encontrado</p>';
                 return;
             }
-            const contagem = {};
-            funcionariosCarregados.forEach(f => { const k = normNome(f['Nome Completo']).toLowerCase(); contagem[k] = (contagem[k] || 0) + 1; });
-
-            container.innerHTML = funcionariosCarregados.map((f, i) => {
-                const apenasNome = obterUrlFoto(f['Foto (link da foto)']);
-                const dup = contagem[normNome(f['Nome Completo']).toLowerCase()] > 1
-                    ? '<span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded ml-2" title="Há outro cadastro com este mesmo nome">⚠️ nome repetido</span>' : '';
-                const btnExcluir = isAdmin ? `<button data-acao="excluir" data-idx="${i}" class="bg-red-500 text-white px-3 py-1 rounded">Excluir</button>` : '';
-                let imgHtml = '<div class="h-16 w-16 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0"><span class="text-gray-400 text-xl">📸</span></div>';
-                if (apenasNome) {
-                    imgHtml = `<div class="h-16 w-16 relative flex-shrink-0">
-                        <img data-foto="${escaparHtml(apenasNome)}" src="${FOTO_BASE}${apenasNome}" loading="lazy" class="h-16 w-16 object-cover rounded-full" onerror="fotoFallback(this)">
-                        <div class="absolute inset-0 bg-gray-200 rounded-full hidden items-center justify-center"><span class="text-gray-400 text-xl">📸</span></div>
-                    </div>`;
-                }
-                return `<div class="border rounded-lg p-4 hover:shadow mb-4"><div class="flex justify-between items-start"><div class="flex gap-4">${imgHtml}<div><h3 class="font-bold text-lg">${escaparHtml(f['Nome Completo']) || '-'}${dup}</h3><p class="text-gray-600">${escaparHtml(f['Função']) || '-'} | ${escaparHtml(f['Unidade Escolar']) || '-'}</p><p class="text-sm text-gray-500">📧 ${escaparHtml(f['E-mail']) || '-'} | 📱 ${escaparHtml(f['Telefone para Contato']) || '-'} | 🎂 ${formatarData(f['Data de Nascimento'])}</p></div></div><div class="flex gap-2 flex-wrap"><button data-acao="ver" data-idx="${i}" class="bg-blue-500 text-white px-3 py-1 rounded">Ver</button><button data-acao="editar" data-idx="${i}" class="bg-yellow-500 text-white px-3 py-1 rounded">✏️ Editar</button>${btnExcluir}</div></div></div>`;
-            }).join('');
+            container.innerHTML = funcionariosCarregados.map(montarCardFuncionario).join('');
         }
 
-        // Cliques dos botões (por posição na lista, não pelo nome: nomes com ' ou " não quebram mais)
-        document.getElementById('listaFuncionarios').addEventListener('click', (e) => {
-            const b = e.target.closest('button[data-acao]');
-            if (!b) return;
-            const f = funcionariosCarregados[Number(b.dataset.idx)];
-            if (!f) return;
-            const nome = f['Nome Completo'] || '';
-            if (b.dataset.acao === 'ver') verDetalhes(nome, f);
-            else if (b.dataset.acao === 'editar') abrirEdicao(nome, f);
-            else if (b.dataset.acao === 'excluir') excluirFuncionario(nome);
-        });
-
+        // ============================================
+        // EVENTOS DE BUSCA
+        // ============================================
         document.getElementById('btnBuscarFunc').onclick = () => {
             filtrosAtivos = {
                 nome: document.getElementById('buscaNome').value.trim(),
@@ -1146,33 +1035,21 @@
             carregarTodosFuncionarios();
         };
 
-        window.verDetalhes = async function(nome, registro) {
-            let data = registro;
-            if (!data) { const r = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).limit(1); data = r.data && r.data[0]; }
+        // ============================================
+        // VER DETALHES
+        // ============================================
+        window.verDetalhes = async function(nome) {
+            const { data } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).single();
             if (!data) return;
             
             nomeFuncionarioAberto = nome;
-            const apenasNome = obterUrlFoto(data['Foto (link da foto)']);
-            const baseUrl = `https://lklqwzdzcuknjsowarvz.supabase.co/storage/v1/object/public/fotos_funcionarios/`;
+            const fotoUrl = data['Foto (link da foto)'];
             const dataNascimento = formatarData(data['Data de Nascimento']);
+            const documentos = await carregarDocumentos(nome);
             
-            let documentos = [];
-            if (podeVerDocumentos()) {
-                documentos = await carregarDocumentos(nome);
-            }
-            
-            let imgHtml = `<div class="w-48 h-48 bg-gray-200 rounded-full flex items-center justify-center border-4 border-gray-300"><span class="text-gray-400 text-center">📸<br>Sem foto</span></div>`;
-            if (apenasNome) {
-                imgHtml = `<div class="w-48 h-48 relative">
-                    <img data-foto="${escaparHtml(apenasNome)}" src="${baseUrl}${apenasNome}" class="w-48 h-48 object-cover rounded-full border-4 border-blue-500 shadow-lg" 
-                         onerror="fotoFallback(this)">
-                    <div class="absolute inset-0 bg-gray-200 rounded-full hidden items-center justify-center border-4 border-gray-300"><span class="text-gray-400 text-center">📸<br>Sem foto</span></div>
-                </div>`;
-            }
-
             let html = `
                 <div class="md:col-span-1 flex flex-col items-center">
-                    ${imgHtml}
+                    ${fotoUrl ? `<img src="${fotoUrl}" class="w-48 h-48 object-cover rounded-full border-4 border-blue-500 shadow-lg" onerror="this.src='https://via.placeholder.com/192?text=Sem+Foto'">` : `<div class="w-48 h-48 bg-gray-200 rounded-full flex items-center justify-center border-4 border-gray-300"><span class="text-gray-400 text-center">📸<br>Sem foto</span></div>`}
                     <h3 class="text-xl font-bold mt-4 text-center">${escaparHtml(data['Nome Completo']) || '-'}</h3>
                     <p class="text-gray-600 text-center">${escaparHtml(data['Função']) || '-'}</p>
                 </div>
@@ -1195,27 +1072,22 @@
                     <div class="mt-6 border-t pt-4">
                         <h4 class="text-lg font-semibold mb-3">📄 Documentos (${documentos.length})</h4>
                         <div class="space-y-2">
-                            ${!podeVerDocumentos() 
-                                ? `<div class="bg-yellow-50 border border-yellow-200 p-4 rounded text-center text-yellow-700">
-                                    🔒 Acesso restrito. Apenas administradores e a Secretaria podem visualizar os documentos.
-                                   </div>`
-                                : (documentos.length > 0 ? documentos.map(doc => {
-                                    const dataUpload = new Date(doc.data_upload).toLocaleDateString('pt-BR');
-                                    return `
-                                        <div class="border rounded p-3 flex justify-between items-center">
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-xl">📄</span>
-                                                <div>
-                                                    <p class="font-semibold">${escaparHtml(doc.tipo_documento)}</p>
-                                                    <p class="text-sm text-gray-600">${escaparHtml(doc.descricao || doc.nome_arquivo)}</p>
-                                                    <p class="text-xs text-gray-400">Enviado em: ${dataUpload}</p>
-                                                </div>
+                            ${documentos.length > 0 ? documentos.map(doc => {
+                                const dataUpload = new Date(doc.data_upload).toLocaleDateString('pt-BR');
+                                return `
+                                    <div class="border rounded p-3 flex justify-between items-center">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xl">📄</span>
+                                            <div>
+                                                <p class="font-semibold">${escaparHtml(doc.tipo_documento)}</p>
+                                                <p class="text-sm text-gray-600">${escaparHtml(doc.descricao || doc.nome_arquivo)}</p>
+                                                <p class="text-xs text-gray-400">Enviado em: ${dataUpload}</p>
                                             </div>
-                                            <a href="${doc.url_arquivo}" target="_blank" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">👁️ Ver</a>
                                         </div>
-                                    `;
-                                }).join('') : '<p class="text-gray-400 text-sm">Nenhum documento cadastrado.</p>')
-                            }
+                                        <a href="${doc.url_arquivo}" target="_blank" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">👁️ Ver</a>
+                                    </div>
+                                `;
+                            }).join('') : '<p class="text-gray-400 text-sm">Nenhum documento cadastrado.</p>'}
                         </div>
                     </div>
                 </div>
@@ -1226,37 +1098,17 @@
             document.getElementById('modalDetalhes').classList.add('flex');
         };
 
+        // ============================================
+        // IMPRIMIR FICHA INDIVIDUAL (PDF)
+        // ============================================
         document.getElementById('btnImprimirFicha').onclick = async () => {
             if (!nomeFuncionarioAberto) { alert('Nenhum funcionário aberto!'); return; }
             
-            const rf = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nomeFuncionarioAberto).limit(1); const data = rf.data && rf.data[0];
+            const { data } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nomeFuncionarioAberto).single();
             if (!data) { alert('Erro ao carregar dados do funcionário.'); return; }
             
-            let documentos = [];
-            if (podeVerDocumentos()) {
-                documentos = await carregarDocumentos(nomeFuncionarioAberto);
-            }
-            
-            const apenasNome = obterUrlFoto(data['Foto (link da foto)']);
-            const baseUrl = `https://lklqwzdzcuknjsowarvz.supabase.co/storage/v1/object/public/fotos_funcionarios/`;
-            let fotoUrl = null;
-            
-            if (apenasNome) {
-                const pastas = ['', 'sesantabranca_gmail_com/', 'profcesarcamargo_gmail_com/', 'crecherenatocabral_santabranca_sp_gov_br/', 'emeifsylvia_santabranca_sp_gov_br/', 'emeiterezinha_santabranca_sp_gov_br/', 'transporteescolar_santabranca_sp_gov_br/'];
-                for (const pasta of pastas) {
-                    const testUrl = `${baseUrl}${pasta}${apenasNome}`;
-                    await aguardarImagem(testUrl).then(() => {
-                        const img = new Image();
-                        img.src = testUrl;
-                        return new Promise(resolve => {
-                            img.onload = () => { fotoUrl = testUrl; resolve(); };
-                            img.onerror = () => resolve();
-                        });
-                    });
-                    if (fotoUrl) break;
-                }
-            }
-
+            const documentos = await carregarDocumentos(nomeFuncionarioAberto);
+            const fotoUrl = data['Foto (link da foto)'];
             const dataNascimento = formatarData(data['Data de Nascimento']);
             const hoje = new Date().toLocaleString('pt-BR');
             
@@ -1312,7 +1164,6 @@
                         <div style="padding:8px;font-size:12px;border:1px solid #e5e7eb;border-radius:4px;min-height:40px;">${escaparHtml(data['Observações']) || 'Sem observações.'}</div>
                     </div>
                     
-                    ${podeVerDocumentos() ? `
                     <div class="secao">
                         <div class="secao-titulo">📄 DOCUMENTOS ANEXADOS (${documentos.length})</div>
                         ${documentos.length > 0 
@@ -1323,7 +1174,7 @@
                                 </div>
                             `).join('')
                             : '<p style="font-size:12px;color:#888;padding:8px;">Nenhum documento anexado.</p>'}
-                    </div>` : ''}
+                    </div>
                     
                     <div class="rodape">
                         Documento gerado em ${hoje} — Sistema de Cadastro de Funcionários
@@ -1390,6 +1241,9 @@
             }
         };
 
+        // ============================================
+        // EXCLUIR FUNCIONÁRIO (SOMENTE ADMIN)
+        // ============================================
         window.excluirFuncionario = async function(nome) {
             if (!isAdmin) {
                 alert('❌ Apenas administradores podem excluir funcionários!');
@@ -1397,9 +1251,7 @@
             }
             if (!confirm(`Tem certeza que deseja excluir "${nome}"? Esta ação não pode ser desfeita!`)) return;
             
-            const { data: _dx } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).limit(2);
-            if (_dx && _dx.length > 1) { alert('Há mais de um cadastro com o nome "' + nome + '". Excluir por aqui apagaria todos. Apague a duplicata direto no Supabase (Table Editor).'); return; }
-            const dadosAntigos = _dx && _dx[0];
+            const { data: dadosAntigos } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).single();
             const { error } = await supabaseSistema.from('tblCadastro').delete().eq('"Nome Completo"', nome);
             if (error) { alert('Erro: ' + error.message); return; }
             
@@ -1409,14 +1261,17 @@
             carregarDashboard();
         };
 
-        window.abrirEdicao = async function(nome, registro) {
-            let data = registro, error = null;
-            if (!data) { const r = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).limit(1); data = r.data && r.data[0]; error = r.error; }
+        // ============================================
+        // EDIÇÃO DE FUNCIONÁRIO
+        // ============================================
+        window.abrirEdicao = async function(nome) {
+            const { data, error } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nome).single();
             if (error) { alert('Erro ao carregar dados: ' + error.message); return; }
             if (!data) { alert('Funcionário não encontrado!'); return; }
             
             document.getElementById('editNomeOriginal').value = nome;
             document.getElementById('editNomeCompleto').value = data['Nome Completo'] || '';
+            document.getElementById('editUnidadeEscolar').value = data['Unidade Escolar'] || '';
             document.getElementById('editFuncao').value = data['Função'] || '';
             document.getElementById('editEndereco').value = data['Endereço'] || '';
             document.getElementById('editTelefoneContato').value = data['Telefone para Contato'] || '';
@@ -1432,30 +1287,11 @@
             document.getElementById('editCargoSituacao').value = data['Cargo/Situação'] || '';
             document.getElementById('editObservacoes').value = data['Observações'] || '';
             
-            const selectUnidade = document.getElementById('editUnidadeEscolar');
-            Array.from(selectUnidade.options).forEach(opt => {
-                if (opt.dataset.legado === 'true') opt.remove();
-            });
-            const unidadeValor = data['Unidade Escolar'] || '';
-            selectUnidade.value = unidadeValor;
-            if (unidadeValor && selectUnidade.value !== unidadeValor) {
-                const opt = document.createElement('option');
-                opt.value = unidadeValor;
-                opt.textContent = unidadeValor + ' (valor antigo)';
-                opt.dataset.legado = 'true';
-                selectUnidade.appendChild(opt);
-                selectUnidade.value = unidadeValor;
-            }
-            
-            const apenasNome = obterUrlFoto(data['Foto (link da foto)']);
-            const baseUrl = `https://lklqwzdzcuknjsowarvz.supabase.co/storage/v1/object/public/fotos_funcionarios/`;
+            const fotoUrl = data['Foto (link da foto)'];
             const previewDiv = document.getElementById('previewFotoEdicao');
             const previewImg = document.getElementById('previewImagemEdicao');
-            
-            if (apenasNome) {
-                previewImg.src = `${baseUrl}${apenasNome}`;
-                previewImg.dataset.foto = apenasNome; previewImg.dataset.i = 0; previewImg.dataset.esconder = 'pai';
-                previewImg.onerror = function() { fotoFallback(this); };
+            if (fotoUrl) {
+                previewImg.src = fotoUrl;
                 previewDiv.classList.remove('hidden');
             } else {
                 previewDiv.classList.add('hidden');
@@ -1487,7 +1323,6 @@
                 document.getElementById('editFoto').value = url;
                 document.getElementById('editFotoLink').value = url;
                 alert('✅ Foto enviada com sucesso!');
-                editArquivoSelecionado = null;
             } catch (error) { alert('Erro no upload: ' + error.message); }
         };
 
@@ -1512,15 +1347,9 @@
             e.preventDefault();
             
             const nomeOriginal = document.getElementById('editNomeOriginal').value;
-            let fotoUrl = document.getElementById('editFoto').value || document.getElementById('editFotoLink').value;
-            if (editArquivoSelecionado) {
-                try { fotoUrl = await uploadFoto(editArquivoSelecionado, document.getElementById('editNomeCompleto').value || 'sem_nome'); editArquivoSelecionado = null; }
-                catch (err) { alert('❌ Erro ao enviar a foto: ' + err.message + '\nAs alterações NÃO foram salvas.'); return; }
-            }
+            const fotoUrl = document.getElementById('editFoto').value || document.getElementById('editFotoLink').value;
             
-            const { data: _da } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nomeOriginal).limit(2);
-            const dadosAntigos = _da && _da[0];
-            if (_da && _da.length > 1 && !confirm('Existem 2 ou mais cadastros com este mesmo nome. Salvar vai alterar TODOS eles com os mesmos dados. Continuar?')) return;
+            const { data: dadosAntigos } = await supabaseSistema.from('tblCadastro').select('*').eq('"Nome Completo"', nomeOriginal).single();
             
             const dadosNovos = {
                 "Nome Completo": document.getElementById('editNomeCompleto').value,
@@ -1563,6 +1392,9 @@
             carregarDashboard();
         };
 
+        // ============================================
+        // USUÁRIOS (com is_admin)
+        // ============================================
         async function carregarUsuarios() {
             const { data, error } = await supabaseSistema.from('usuarios_autorizados').select('*').order('nome');
             if (error) { console.error('Erro ao carregar usuários:', error); return; }
@@ -1629,6 +1461,9 @@
             carregarUsuarios();
         };
 
+        // ============================================
+        // AUDITORIA
+        // ============================================
         async function carregarUsuariosDoHistorico() {
             const select = document.getElementById('filtroUsuario');
             try {
@@ -1702,6 +1537,9 @@
             carregarHistorico('', '');
         };
 
+        // ============================================
+        // EXPORTAR — TODOS
+        // ============================================
         document.getElementById('btnExportarExcel').onclick = async () => {
             const { data, error } = await supabaseSistema.from('tblCadastro').select('*').order('"Nome Completo"');
             if (error) { alert('Erro: ' + error.message); return; }
@@ -1716,6 +1554,9 @@
             exportarPDF(data, 'Relatorio_Completo');
         };
 
+        // ============================================
+        // EXPORTAR — RESULTADO ATUAL (com filtros aplicados)
+        // ============================================
         document.getElementById('btnExportarResultadoExcel').onclick = async () => {
             try {
                 let query = supabaseSistema.from('tblCadastro').select('*');
@@ -1834,6 +1675,9 @@
             }
         }
 
+        // ============================================
+        // FOTO - CADASTRO
+        // ============================================
         let arquivoSelecionado = null;
         document.getElementById('uploadFoto').addEventListener('change', (e) => {
             arquivoSelecionado = e.target.files[0];
@@ -1875,15 +1719,14 @@
             }
         });
 
+        // ============================================
+        // CADASTRO - SUBMIT
+        // ============================================
         document.getElementById('formFuncionario').onsubmit = async (e) => {
             e.preventDefault();
             let fotoUrl = document.getElementById('foto').value;
             const fotoLink = document.getElementById('fotoLink').value;
             if (fotoLink && !fotoUrl) fotoUrl = fotoLink;
-            if (arquivoSelecionado && !document.getElementById('foto').value) {
-                try { fotoUrl = await uploadFoto(arquivoSelecionado, document.getElementById('nomeCompleto').value || 'sem_nome'); }
-                catch (err) { alert('❌ Erro ao enviar a foto: ' + err.message + '\nO cadastro NÃO foi salvo.'); return; }
-            }
             
             const nomeCompleto = document.getElementById('nomeCompleto').value;
             
@@ -1933,6 +1776,9 @@
             carregarDashboard();
         };
 
+        // ============================================
+        // INICIALIZAÇÃO
+        // ============================================
         async function init() {
             await verificarAuth();
             setAba('dashboard');
@@ -1947,7 +1793,7 @@
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
                     .then(() => console.log('✅ PWA: Service Worker registrado'))
-                    .catch(err => console.error('❌ PWA: Service Worker registrado', err));
+                    .catch(err => console.error('❌ PWA: Erro ao registrar Service Worker', err));
             });
         }
 
