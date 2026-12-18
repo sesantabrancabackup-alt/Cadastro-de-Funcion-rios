@@ -430,6 +430,16 @@
         let nomeFuncionarioAberto = null;
         let dashboardData = [];
 
+        // A rolagem desta página acontece no <body> (html e body têm overflow próprio),
+        // por isso window.scrollTo sozinho não funciona: rolamos todos os candidatos.
+        function posicaoRolagem() { return document.body.scrollTop || document.documentElement.scrollTop || window.scrollY || 0; }
+        function rolarPara(y, suave) {
+            const opt = { top: y, left: 0, behavior: suave ? 'smooth' : 'auto' };
+            window.scrollTo(opt);
+            document.documentElement.scrollTo(opt);
+            document.body.scrollTo(opt);
+        }
+
         function obterUrlFoto(nomeArquivo) {
             if (!nomeArquivo) return null;
             if (nomeArquivo.includes('drive_link') || nomeArquivo.startsWith('view?')) return null;
@@ -1118,7 +1128,7 @@
             document.getElementById('buscaEmail').value = '';
             document.getElementById('buscaFuncao').value = vazio ? '' : funcao;
             setAba('busca');
-            window.scrollTo(0, 0);
+            rolarPara(0, false);
         }
 
         function aplicarFiltrosQuery(query) {
@@ -1141,7 +1151,7 @@
             const container = document.getElementById('listaFuncionarios');
             const totalSpan = document.getElementById('totalResultados');
 
-            const yAntes = window.scrollY;
+            const yAntes = posicaoRolagem();
             if (!opcoes.manter) {
                 container.innerHTML = '<div class="text-center py-8 text-gray-500">⏳ Carregando funcionários...</div>';
                 totalSpan.innerHTML = 'Carregando...';
@@ -1160,7 +1170,7 @@
                 renderizarFuncionarios();
 
                 if (opcoes.manter) {
-                    window.scrollTo(0, yAntes);
+                    rolarPara(yAntes, false);
                     const card = Array.from(container.querySelectorAll('[data-nome-card]')).find(el => el.dataset.nomeCard === opcoes.nome);
                     if (card) {
                         const r = card.getBoundingClientRect();
@@ -2033,7 +2043,7 @@
             documentosTemp = [];
             atualizarListaDocumentosCadastro();
             carregarDashboard();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            rolarPara(0, true);
         };
 
         async function init() {
