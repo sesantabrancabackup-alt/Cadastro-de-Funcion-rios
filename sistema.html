@@ -162,7 +162,7 @@
                             <option value="Secretaria Municipal de Educação">Secretaria Municipal de Educação</option>
                         </select>
                     </div>
-                    <div><label class="block text-sm font-medium mb-1">Função</label><input type="text" id="funcao" list="listaFuncoes" autocomplete="off" placeholder="Selecione ou digite" class="w-full border p-2 rounded"><datalist id="listaFuncoes"><option value="Diretor de Escola"><option value="Vice-Diretor de Escola"><option value="Diretor de Creche"><option value="Diretor de Projeto Educacional"><option value="Diretor Pedagógico"><option value="Oficial de Escola"><option value="Inspetor de Alunos"><option value="Monitor de Alunos"><option value="Auxiliar de Vida Escolar"><option value="Servente Escolar"><option value="Auxiliar de Serviços Gerais"><option value="Merendeira"><option value="Auxiliar de Cozinha"><option value="Zelador de Escola"><option value="Motorista de Transporte Escolar"><option value="Nutricionista"><option value="Encarregado de Merenda Escolar"><option value="Estagiário"></datalist></div>
+                    <div><label class="block text-sm font-medium mb-1">Função</label><input type="text" id="funcao" list="listaFuncoes" autocomplete="off" placeholder="Selecione ou digite" class="w-full border p-2 rounded"><datalist id="listaFuncoes"><option value="Diretor de Escola"><option value="Vice-Diretor de Escola"><option value="Diretor de Creche"><option value="Diretor de Projeto Educacional"><option value="Diretor Pedagógico"><option value="Oficial de Escola"><option value="Inspetor de Alunos"><option value="Monitor de Alunos"><option value="Auxiliar de Vida Escolar"><option value="Servente Escolar"><option value="Auxiliar de Serviços Gerais"><option value="Merendeira"><option value="Auxiliar de Cozinha"><option value="Zelador de Escola"><option value="Motorista de Transporte Escolar"><option value="Nutricionista"><option value="Encarregado de Merenda Escolar"><option value="Estagiário"><option value="Professor PEB I"><option value="Professor PEB II"><option value="Professor PEB III - Arte"><option value="Professor PEB III - Educação Física"><option value="Professor PEB III - Líng. Portuguesa"><option value="Professor PEB III - Líng. Inglesa"><option value="Professor PEB III - Matemática"><option value="Professor PEB III - Geografia"><option value="Professor PEB III - História"><option value="Professor PEB III - Ciências"></datalist></div>
                     <div><label class="block text-sm font-medium mb-1">Endereço</label><input type="text" id="endereco" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-medium mb-1">Telefone para Contato</label><input type="text" id="telefoneContato" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-medium mb-1">Telefone para Emergências</label><input type="text" id="telefoneEmergencia" class="w-full border p-2 rounded"></div>
@@ -2033,6 +2033,7 @@
             documentosTemp = [];
             atualizarListaDocumentosCadastro();
             carregarDashboard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         async function init() {
