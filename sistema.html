@@ -72,12 +72,8 @@
 
         <!-- DASHBOARD -->
         <div id="abaDashboard">
-            <div class="flex gap-2 mb-6">
-                <button id="btnVerLaudo" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2 shadow">
-                    <span class="text-xl">⚠️</span>
-                    VER FUNCIONÁRIOS COM LAUDO
-                    <span class="text-xl">⚠️</span>
-                </button>
+            <div class="flex gap-2 mb-4">
+                <button id="btnVerLaudo" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-300 px-3 py-1.5 rounded text-sm font-medium transition">⚠️ Ver funcionários com laudo</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
@@ -99,9 +95,9 @@
                         <div class="bg-red-100 rounded-full p-3"><span class="text-red-600 text-xl">⚠️</span></div>
                     </div>
                 </div>
-                <div class="bg-white rounded-lg shadow p-4 stat-card">
+                <div id="cardAtivos" class="bg-white rounded-lg shadow p-4 stat-card cursor-pointer hover:shadow-lg transition" title="Clique para ver quem não está ativo e o motivo">
                     <div class="flex items-center justify-between">
-                        <div><p class="text-gray-500 text-sm">Funcionários Ativos</p><p class="text-3xl font-bold" id="totalAtivos">0</p></div>
+                        <div><p class="text-gray-500 text-sm">Funcionários Ativos</p><p class="text-3xl font-bold" id="totalAtivos">0</p><p class="text-xs text-blue-600 mt-1">👆 Ver não ativos</p></div>
                         <div class="bg-green-100 rounded-full p-3"><span class="text-green-600 text-xl">✅</span></div>
                     </div>
                 </div>
@@ -113,7 +109,8 @@
             </div>
             
             <div class="bg-white rounded-lg shadow p-4 mb-6 w-full">
-                <h3 class="text-lg font-semibold mb-4">📊 Funcionários por Função</h3>
+                <h3 class="text-lg font-semibold mb-1">📊 Funcionários por Função</h3>
+                <p class="text-xs text-gray-500 mb-4">👆 Clique em uma função para ver os funcionários dela</p>
                 <div style="position: relative; height: 600px; width: 100%;">
                     <canvas id="graficoFuncoes"></canvas>
                 </div>
@@ -165,7 +162,7 @@
                             <option value="Secretaria Municipal de Educação">Secretaria Municipal de Educação</option>
                         </select>
                     </div>
-                    <div><label class="block text-sm font-medium mb-1">Função</label><input type="text" id="funcao" class="w-full border p-2 rounded"></div>
+                    <div><label class="block text-sm font-medium mb-1">Função</label><input type="text" id="funcao" list="listaFuncoes" autocomplete="off" placeholder="Selecione ou digite" class="w-full border p-2 rounded"><datalist id="listaFuncoes"><option value="Diretor de Escola"><option value="Vice-Diretor de Escola"><option value="Diretor de Creche"><option value="Diretor de Projeto Educacional"><option value="Diretor Pedagógico"><option value="Oficial de Escola"><option value="Inspetor de Alunos"><option value="Monitor de Alunos"><option value="Auxiliar de Vida Escolar"><option value="Servente Escolar"><option value="Auxiliar de Serviços Gerais"><option value="Merendeira"><option value="Auxiliar de Cozinha"><option value="Zelador de Escola"><option value="Motorista de Transporte Escolar"><option value="Nutricionista"><option value="Encarregado de Merenda Escolar"><option value="Estagiário"></datalist></div>
                     <div><label class="block text-sm font-medium mb-1">Endereço</label><input type="text" id="endereco" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-medium mb-1">Telefone para Contato</label><input type="text" id="telefoneContato" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-medium mb-1">Telefone para Emergências</label><input type="text" id="telefoneEmergencia" class="w-full border p-2 rounded"></div>
@@ -218,7 +215,7 @@
                     
                     <div><label class="block text-sm font-medium mb-1">E-mail</label><input type="email" id="email" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-medium mb-1">Laudo de Restrição</label><select id="laudoRestricao" class="w-full border p-2 rounded"><option value="">Selecione</option><option>Sim</option><option>Não</option><option>Em análise</option></select></div>
-                    <div><label class="block text-sm font-medium mb-1">Cargo/Situação</label><select id="cargoSituacao" class="w-full border p-2 rounded"><option value="">Selecione</option><option>Efetivo</option><option>Comissionado</option><option>Contratado</option><option>Estagiário</option><option>Temporário</option><option>Afastado</option></select></div>
+                    <div><label class="block text-sm font-medium mb-1">Cargo/Situação <span class="text-red-500">*</span></label><select id="cargoSituacao" required class="w-full border p-2 rounded"><option value="">Selecione</option><option>Efetivo</option><option>Comissionado</option><option>Contratado</option><option>Estagiário</option><option>Temporário</option><option>Afastado</option></select></div>
                     <div class="md:col-span-2"><label class="block text-sm font-medium mb-1">Observações</label><textarea id="observacoes" rows="3" class="w-full border p-2 rounded" placeholder="Informações adicionais..."></textarea></div>
                     <button type="submit" class="bg-blue-500 text-white p-2 rounded hover:bg-blue-600 md:col-span-2">💾 SALVAR CADASTRO</button>
                 </form>
@@ -294,6 +291,19 @@
     </div>
 
     <!-- MODAL DETALHES -->
+    <div id="modalInativos" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 class="text-xl font-bold text-gray-700">⏸️ Funcionários não ativos</h3>
+                <button onclick="fecharModalInativos()" class="text-gray-500 text-2xl hover:text-gray-700">&times;</button>
+            </div>
+            <div id="listaInativos" class="overflow-y-auto flex-1"></div>
+            <div class="mt-4 pt-3 border-t text-right">
+                <button onclick="fecharModalInativos()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Fechar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="modalDetalhes" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
         <div class="bg-white rounded-lg p-6 max-w-4xl w-full mx-4 max-h-[85vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
@@ -337,7 +347,7 @@
                         <option value="Secretaria Municipal de Educação">Secretaria Municipal de Educação</option>
                     </select>
                 </div>
-                <div><label class="block text-sm font-medium mb-1">Função</label><input type="text" id="editFuncao" class="w-full border p-2 rounded"></div>
+                <div><label class="block text-sm font-medium mb-1">Função</label><input type="text" id="editFuncao" list="listaFuncoes" autocomplete="off" placeholder="Selecione ou digite" class="w-full border p-2 rounded"></div>
                 <div><label class="block text-sm font-medium mb-1">Endereço</label><input type="text" id="editEndereco" class="w-full border p-2 rounded"></div>
                 <div><label class="block text-sm font-medium mb-1">Telefone para Contato</label><input type="text" id="editTelefoneContato" class="w-full border p-2 rounded"></div>
                 <div><label class="block text-sm font-medium mb-1">Telefone para Emergências</label><input type="text" id="editTelefoneEmergencia" class="w-full border p-2 rounded"></div>
@@ -416,8 +426,9 @@
         let editArquivoSelecionado = null;
 
         let funcionariosCarregados = [];
-        let filtrosAtivos = { nome: '', unidade: '', funcao: '', email: '' };
+        let filtrosAtivos = { nome: '', unidade: '', funcao: '', email: '', funcaoExata: null, funcaoVazia: false };
         let nomeFuncionarioAberto = null;
+        let dashboardData = [];
 
         function obterUrlFoto(nomeArquivo) {
             if (!nomeArquivo) return null;
@@ -737,6 +748,59 @@
             document.getElementById('modalLaudo').classList.add('hidden');
             document.getElementById('modalLaudo').classList.remove('flex');
         }
+        function fecharModalInativos() {
+            document.getElementById('modalInativos').classList.add('hidden');
+            document.getElementById('modalInativos').classList.remove('flex');
+        }
+
+        function listarFuncionariosNaoAtivos() {
+            const modal = document.getElementById('modalInativos');
+            const listaDiv = document.getElementById('listaInativos');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const inativos = (dashboardData || []).filter(f => {
+                const cargo = f['Cargo/Situação'];
+                return !(cargo && cargo !== 'Afastado');
+            }).sort((a, b) => String(a['Nome Completo'] || '').localeCompare(String(b['Nome Completo'] || ''), 'pt-BR', { sensitivity: 'base' }));
+
+            if (inativos.length === 0) {
+                listaDiv.innerHTML = '<div class="text-center py-8"><p class="text-green-600 text-lg">✅ Todos os funcionários estão ativos.</p></div>';
+                return;
+            }
+            const motivoDe = (f) => f['Cargo/Situação'] === 'Afastado' ? 'Afastado' : 'Cargo/Situação não informado';
+            const nAfastados = inativos.filter(f => f['Cargo/Situação'] === 'Afastado').length;
+            const nSemSit = inativos.length - nAfastados;
+
+            let html = `<div class="mb-3 p-2 bg-gray-100 rounded-lg text-center font-bold text-gray-700">📊 TOTAL: ${inativos.length} funcionário(s) não ativo(s)</div>`;
+            html += `<p class="text-xs text-gray-600 text-center mb-1">Afastados: <strong>${nAfastados}</strong> | Sem Cargo/Situação informado: <strong>${nSemSit}</strong></p>`;
+            html += '<p class="text-xs text-gray-500 text-center mb-3">👆 Clique no funcionário para ver a ficha completa</p><div class="space-y-3">';
+            inativos.forEach((f, i) => {
+                const motivo = motivoDe(f);
+                const corMotivo = motivo === 'Afastado' ? 'bg-orange-100 text-orange-800' : 'bg-yellow-100 text-yellow-800';
+                const obs = (f['Observações'] || '').trim();
+                const obsCurta = obs.length > 140 ? obs.slice(0, 140) + '…' : obs;
+                html += `<div data-nome="${escaparHtml(f['Nome Completo'] || '')}" onclick="abrirFichaDoInativo(this.dataset.nome)" class="border rounded-lg p-4 hover:bg-gray-50 hover:border-gray-400 transition cursor-pointer">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-gray-200 rounded-full w-8 h-8 flex items-center justify-center font-bold text-gray-700 flex-shrink-0">${i + 1}</div>
+                        <div class="flex-1">
+                            <div class="font-bold text-gray-800 text-lg">${escaparHtml(f['Nome Completo']) || '-'}</div>
+                            <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded ${corMotivo} mt-1">Motivo: ${motivo}</span>
+                            <div class="text-sm text-gray-600 mt-1">📌 ${escaparHtml(f['Função']) || 'Função não informada'}</div>
+                            <div class="text-sm text-gray-600">🏫 ${escaparHtml(f['Unidade Escolar']) || 'Unidade não informada'}</div>
+                            ${obsCurta ? `<div class="text-xs text-gray-500 mt-1">📝 ${escaparHtml(obsCurta)}</div>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            listaDiv.innerHTML = html;
+        }
+
+        window.abrirFichaDoInativo = async function(nome) {
+            fecharModalInativos();
+            await verDetalhes(nome);
+        };
 
         async function listarFuncionariosComLaudo() {
             const modal = document.getElementById('modalLaudo');
@@ -807,6 +871,7 @@
         };
 
         document.getElementById('btnVerLaudo').onclick = listarFuncionariosComLaudo;
+        document.getElementById('cardAtivos').onclick = listarFuncionariosNaoAtivos;
 
         const abaDashboard = document.getElementById('abaDashboard');
         const abaCadastro = document.getElementById('abaCadastro');
@@ -909,6 +974,7 @@
             const { data, error } = await supabaseSistema.from('tblCadastro').select('*');
             if (error) { console.error('Erro ao carregar dashboard:', error); return; }
             
+            dashboardData = data;
             document.getElementById('totalFuncionarios').innerHTML = data.length;
             
             const aniversariantes = data.filter(f => {
@@ -977,6 +1043,14 @@
                     indexAxis: 'y', 
                     responsive: true, 
                     maintainAspectRatio: false, 
+                    onClick: (evt, elements) => {
+                        if (!elements || !elements.length) return;
+                        irParaFuncionariosDaFuncao(labelsFuncoes[elements[0].index]);
+                    },
+                    onHover: (evt, elements) => {
+                        const alvo = (evt.native || evt).target;
+                        if (alvo) alvo.style.cursor = (elements && elements.length) ? 'pointer' : 'default';
+                    },
                     plugins: { 
                         legend: { display: false } 
                     },
@@ -1036,7 +1110,19 @@
             return urlData.publicUrl;
         }
 
+        function irParaFuncionariosDaFuncao(funcao) {
+            const vazio = funcao === 'Não informada';
+            filtrosAtivos = { nome: '', unidade: '', funcao: '', email: '', funcaoExata: vazio ? null : funcao, funcaoVazia: vazio };
+            document.getElementById('buscaNome').value = '';
+            document.getElementById('buscaUnidade').value = '';
+            document.getElementById('buscaEmail').value = '';
+            document.getElementById('buscaFuncao').value = vazio ? '' : funcao;
+            setAba('busca');
+            window.scrollTo(0, 0);
+        }
+
         function aplicarFiltrosQuery(query) {
+            if (filtrosAtivos.funcaoExata) query = query.eq('"Função"', filtrosAtivos.funcaoExata);
             if (filtrosAtivos.nome) query = query.ilike('"Nome Completo"', `%${filtrosAtivos.nome}%`);
             if (filtrosAtivos.unidade) query = query.ilike('"Unidade Escolar"', `%${filtrosAtivos.unidade}%`);
             if (filtrosAtivos.funcao) query = query.ilike('"Função"', `%${filtrosAtivos.funcao}%`);
@@ -1050,13 +1136,16 @@
             return [...lista].sort((a, b) => normNome(a['Nome Completo']).localeCompare(normNome(b['Nome Completo']), 'pt-BR', { sensitivity: 'base' }));
         }
 
-        async function carregarTodosFuncionarios() {
+        async function carregarTodosFuncionarios(opcoes = {}) {
             const meuToken = ++tokenCarga; // só a busca mais recente pode desenhar a lista
             const container = document.getElementById('listaFuncionarios');
             const totalSpan = document.getElementById('totalResultados');
 
-            container.innerHTML = '<div class="text-center py-8 text-gray-500">⏳ Carregando funcionários...</div>';
-            totalSpan.innerHTML = 'Carregando...';
+            const yAntes = window.scrollY;
+            if (!opcoes.manter) {
+                container.innerHTML = '<div class="text-center py-8 text-gray-500">⏳ Carregando funcionários...</div>';
+                totalSpan.innerHTML = 'Carregando...';
+            }
 
             try {
                 let query = supabaseSistema.from('tblCadastro').select('*');
@@ -1065,8 +1154,19 @@
                 if (error) throw error;
                 if (meuToken !== tokenCarga) return;
 
-                funcionariosCarregados = ordenarPorNome(data || []);
+                let lista = data || [];
+                if (filtrosAtivos.funcaoVazia) lista = lista.filter(f => !String(f['Função'] || '').trim());
+                funcionariosCarregados = ordenarPorNome(lista);
                 renderizarFuncionarios();
+
+                if (opcoes.manter) {
+                    window.scrollTo(0, yAntes);
+                    const card = Array.from(container.querySelectorAll('[data-nome-card]')).find(el => el.dataset.nomeCard === opcoes.nome);
+                    if (card) {
+                        const r = card.getBoundingClientRect();
+                        if (r.top < 0 || r.bottom > window.innerHeight) card.scrollIntoView({ block: 'center' });
+                    }
+                }
 
                 const contagem = {};
                 funcionariosCarregados.forEach(f => { const k = normNome(f['Nome Completo']).toLowerCase(); contagem[k] = (contagem[k] || 0) + 1; });
@@ -1104,7 +1204,7 @@
                         <div class="absolute inset-0 bg-gray-200 rounded-full hidden items-center justify-center"><span class="text-gray-400 text-xl">📸</span></div>
                     </div>`;
                 }
-                return `<div class="border rounded-lg p-4 hover:shadow mb-4"><div class="flex justify-between items-start"><div class="flex gap-4">${imgHtml}<div><h3 class="font-bold text-lg">${escaparHtml(f['Nome Completo']) || '-'}${dup}</h3><p class="text-gray-600">${escaparHtml(f['Função']) || '-'} | ${escaparHtml(f['Unidade Escolar']) || '-'}</p><p class="text-sm text-gray-500">📧 ${escaparHtml(f['E-mail']) || '-'} | 📱 ${escaparHtml(f['Telefone para Contato']) || '-'} | 🎂 ${formatarData(f['Data de Nascimento'])}</p></div></div><div class="flex gap-2 flex-wrap"><button data-acao="ver" data-idx="${i}" class="bg-blue-500 text-white px-3 py-1 rounded">Ver</button><button data-acao="editar" data-idx="${i}" class="bg-yellow-500 text-white px-3 py-1 rounded">✏️ Editar</button>${btnExcluir}</div></div></div>`;
+                return `<div data-nome-card="${escaparHtml(f['Nome Completo'] || '')}" class="border rounded-lg p-4 hover:shadow mb-4"><div class="flex justify-between items-start"><div class="flex gap-4">${imgHtml}<div><h3 class="font-bold text-lg">${escaparHtml(f['Nome Completo']) || '-'}${dup}</h3><p class="text-gray-600">${escaparHtml(f['Função']) || '-'} | ${escaparHtml(f['Unidade Escolar']) || '-'}</p><p class="text-sm text-gray-500">📧 ${escaparHtml(f['E-mail']) || '-'} | 📱 ${escaparHtml(f['Telefone para Contato']) || '-'} | 🎂 ${formatarData(f['Data de Nascimento'])}</p></div></div><div class="flex gap-2 flex-wrap"><button data-acao="ver" data-idx="${i}" class="bg-blue-500 text-white px-3 py-1 rounded">Ver</button><button data-acao="editar" data-idx="${i}" class="bg-yellow-500 text-white px-3 py-1 rounded">✏️ Editar</button>${btnExcluir}</div></div></div>`;
             }).join('');
         }
 
@@ -1561,7 +1661,7 @@
             await registrarAuditoria('EDIÇÃO', dadosNovos['Nome Completo'], dadosAntigos, dadosNovos);
             alert('✅ Funcionário atualizado com sucesso!');
             fecharModalEdicao();
-            carregarTodosFuncionarios();
+            carregarTodosFuncionarios({ manter: true, nome: dadosNovos['Nome Completo'] });
             carregarDashboard();
         };
 
